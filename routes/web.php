@@ -43,3 +43,8 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 });
 
 require __DIR__ . '/auth.php';
+
+// Endpoint API untuk praktikum deployment
+Route::get('/api/facilities', function () {
+    return \App\Models\Facility::all();
+});
