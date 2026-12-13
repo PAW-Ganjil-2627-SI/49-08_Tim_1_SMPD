@@ -197,6 +197,7 @@ return [
         'password_confirmation' => 'konfirmasi kata sandi',
         'current_password' => 'kata sandi saat ini',
         'name' => 'nama',
+        'role' => 'peran',
         'token' => 'token',
 
         // Katalog & Buku
