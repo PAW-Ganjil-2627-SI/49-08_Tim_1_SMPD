@@ -21,7 +21,7 @@ class DashboardTest extends TestCase
     {
         $petugas = User::factory()->petugas()->create(['name' => 'Siti Petugas']);
 
-        $response = $this->actingAs($petugas)->get('/dashboard');
+        $response = $this->actingAs($petugas)->get(route('dashboard'));
 
         $response->assertOk();
         $response->assertViewIs('dashboard.index');
@@ -37,13 +37,13 @@ class DashboardTest extends TestCase
     public function test_user_management_menu_is_only_visible_to_admin(): void
     {
         $this->actingAs(User::factory()->admin()->create())
-            ->get('/dashboard')
+            ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('User Management')
             ->assertSee('Administrasi');
 
         $this->actingAs(User::factory()->petugas()->create())
-            ->get('/dashboard')
+            ->get(route('dashboard'))
             ->assertOk()
             ->assertDontSee('User Management')
             ->assertViewHas('usersByRole', null);
@@ -51,7 +51,7 @@ class DashboardTest extends TestCase
 
     public function test_statistics_are_zero_when_database_is_empty(): void
     {
-        $response = $this->actingAs(User::factory()->create())->get('/dashboard');
+        $response = $this->actingAs(User::factory()->create())->get(route('dashboard'));
 
         $response->assertOk();
         $response->assertViewHas('stats', fn (array $stats) => $stats['books'] === 0
@@ -90,7 +90,7 @@ class DashboardTest extends TestCase
 
         ReadingArea::create(['name' => 'Ruang Baca 1', 'floor_number' => 1, 'capacity' => 20]);
 
-        $response = $this->actingAs(User::factory()->create())->get('/dashboard');
+        $response = $this->actingAs(User::factory()->create())->get(route('dashboard'));
 
         $response->assertOk();
         $response->assertViewHas('stats', fn (array $stats) => $stats['books'] === 1
@@ -106,21 +106,21 @@ class DashboardTest extends TestCase
 
     public function test_modules_without_routes_are_rendered_as_placeholders(): void
     {
-        $response = $this->actingAs(User::factory()->admin()->create())->get('/dashboard');
+        $response = $this->actingAs(User::factory()->admin()->create())->get(route('dashboard'));
 
         // Modul Anggota & Kartu belum memiliki route, jadi tampil sebagai placeholder.
         $response->assertOk();
         $response->assertSee('Anggota &amp; Kartu', false);
         $response->assertSee('Segera hadir');
-        $response->assertDontSee('href="'.url('/members').'"', false);
+        $response->assertDontSee('href="'.url('/admin/members').'"', false);
     }
 
     public function test_modules_become_links_once_their_route_exists(): void
     {
-        Route::middleware(['web', 'auth'])->get('/members', fn () => 'Members')->name('members.index');
+        Route::prefix('{role}')->middleware(['web', 'auth'])->get('/members', fn () => 'Members')->name('members.index');
         Route::getRoutes()->refreshNameLookups();
 
-        $response = $this->actingAs(User::factory()->create())->get('/dashboard');
+        $response = $this->actingAs(User::factory()->create())->get(route('dashboard'));
 
         $response->assertOk();
         $response->assertSee('href="'.route('members.index').'"', false);
@@ -130,7 +130,7 @@ class DashboardTest extends TestCase
 
     public function test_profile_page_uses_shared_layout(): void
     {
-        $response = $this->actingAs(User::factory()->create())->get('/profile');
+        $response = $this->actingAs(User::factory()->create())->get(route('profile.edit'));
 
         $response->assertOk();
         $response->assertSee('id="app-sidebar"', false);

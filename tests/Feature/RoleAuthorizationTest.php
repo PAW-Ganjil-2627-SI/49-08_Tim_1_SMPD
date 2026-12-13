@@ -70,20 +70,65 @@ class RoleAuthorizationTest extends TestCase
 
     public function test_guests_are_redirected_to_login_from_dashboard(): void
     {
-        $response = $this->get('/dashboard');
+        $this->get('/admin/dashboard')
+            ->assertRedirect(route('login', absolute: false));
+
+        $this->get('/petugas/dashboard')
+            ->assertRedirect(route('login', absolute: false));
 
         $this->assertGuest();
-        $response->assertRedirect(route('login', absolute: false));
     }
 
-    public function test_admin_and_petugas_can_access_dashboard(): void
+    public function test_admin_and_petugas_can_access_their_own_prefixed_routes(): void
     {
-        $this->actingAs(User::factory()->admin()->create())
-            ->get('/dashboard')
-            ->assertOk();
+        $admin = User::factory()->admin()->create();
+        $petugas = User::factory()->petugas()->create();
 
-        $this->actingAs(User::factory()->petugas()->create())
-            ->get('/dashboard')
-            ->assertOk();
+        $this->actingAs($admin)->get('/admin/dashboard')->assertOk();
+        $this->actingAs($admin)->get('/admin/profile')->assertOk();
+        $this->actingAs($admin)->get('/admin/books')->assertOk();
+        $this->actingAs($admin)->get('/admin/users')->assertOk();
+
+        $this->actingAs($petugas)->get('/petugas/dashboard')->assertOk();
+        $this->actingAs($petugas)->get('/petugas/profile')->assertOk();
+        $this->actingAs($petugas)->get('/petugas/books')->assertOk();
+    }
+
+    public function test_users_cannot_access_other_role_prefix_routes(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $petugas = User::factory()->petugas()->create();
+
+        $this->actingAs($admin)->get('/petugas/dashboard')->assertForbidden();
+        $this->actingAs($admin)->get('/petugas/profile')->assertForbidden();
+        $this->actingAs($admin)->get('/petugas/books')->assertForbidden();
+
+        $this->actingAs($petugas)->get('/admin/dashboard')->assertForbidden();
+        $this->actingAs($petugas)->get('/admin/profile')->assertForbidden();
+        $this->actingAs($petugas)->get('/admin/books')->assertForbidden();
+        $this->actingAs($petugas)->get('/admin/users')->assertForbidden();
+        $this->actingAs($petugas)->get('/petugas/users')->assertNotFound();
+    }
+
+    public function test_invalid_prefix_and_old_unprefixed_routes_return_404(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        foreach (['/superadmin/books', '/dashboard', '/books', '/profile', '/users'] as $uri) {
+            $this->actingAs($admin)->get($uri)->assertNotFound();
+        }
+    }
+
+    public function test_cross_role_intended_url_does_not_redirect_after_login(): void
+    {
+        $petugas = User::factory()->petugas()->create();
+
+        // Guest mencoba membuka halaman admin lalu login sebagai petugas.
+        $this->get('/admin/books')->assertRedirect(route('login', absolute: false));
+
+        $this->post('/login', [
+            'email' => $petugas->email,
+            'password' => 'password',
+        ])->assertRedirect('/petugas/dashboard');
     }
 }

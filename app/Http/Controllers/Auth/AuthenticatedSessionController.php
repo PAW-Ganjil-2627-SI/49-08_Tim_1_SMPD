@@ -7,6 +7,7 @@ use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
@@ -28,7 +29,19 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        $role = $request->user()->role;
+        URL::defaults(['role' => $role]);
+
+        $intended = $request->session()->get('url.intended');
+        if (is_string($intended)) {
+            $path = parse_url($intended, PHP_URL_PATH) ?? '';
+            $otherRole = $role === 'admin' ? 'petugas' : 'admin';
+            if ($path === '/'.$otherRole || str_starts_with($path, '/'.$otherRole.'/')) {
+                $request->session()->forget('url.intended');
+            }
+        }
+
+        return redirect()->intended(route('dashboard', ['role' => $role], absolute: false));
     }
 
     /**

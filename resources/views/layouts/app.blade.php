@@ -1,13 +1,3 @@
-{{--
-    Layout utama SMPD untuk semua halaman yang memerlukan login.
-
-    Cara pakai di halaman:
-        @extends('layouts.app')
-        @section('title', 'Judul Halaman')
-        @section('content') ... @endsection
-
-    Opsional: @push('styles') / @push('scripts') untuk CSS/JS khusus halaman.
---}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full bg-slate-50">
     <head>

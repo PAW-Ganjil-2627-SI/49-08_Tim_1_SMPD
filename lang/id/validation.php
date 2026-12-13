@@ -197,6 +197,7 @@ return [
         'password_confirmation' => 'konfirmasi kata sandi',
         'current_password' => 'kata sandi saat ini',
         'name' => 'nama',
+        'role' => 'peran',
         'token' => 'token',
 
         // Katalog & Buku
@@ -213,6 +214,29 @@ return [
         'stock' => 'stok',
         'status' => 'status',
         'bio' => 'biografi',
+
+        // Anggota & Kartu
+        'membership_number' => 'nomor anggota',
+        'card_number' => 'nomor kartu',
+        'identity_number' => 'nomor identitas',
+        'membership_type_id' => 'jenis keanggotaan',
+        'phone' => 'nomor telepon',
+        'address' => 'alamat',
+        'join_date' => 'tanggal bergabung',
+        'photo' => 'foto',
+
+        // Penerbit & Supplier
+        'contact_person' => 'kontak sales / narahubung',
+        'region' => 'wilayah asal',
+
+        // Fasilitas & Area
+        'type' => 'tipe',
+        'floor_number' => 'lantai',
+        'capacity' => 'kapasitas',
+        'reading_areas' => 'area baca',
+        'reading_areas.*' => 'area baca',
+        'facilities' => 'fasilitas',
+        'facilities.*' => 'fasilitas',
     ],
 
 ];
