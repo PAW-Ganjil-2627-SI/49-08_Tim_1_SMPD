@@ -143,9 +143,15 @@
                         </div>
                     </dl>
 
-                    <p class="mt-4 text-xs text-slate-500">
-                        Pengelolaan akun tersedia melalui menu User Management setelah modul tersebut selesai dikembangkan.
-                    </p>
+                    <div class="mt-4 border-t border-slate-100 pt-4">
+                        <a
+                            href="{{ route('users.index') }}"
+                            class="inline-flex items-center gap-1.5 text-sm font-medium text-blue-800 hover:text-blue-900 hover:underline"
+                        >
+                            Kelola User Management
+                            <x-icon name="arrow-right" class="h-4 w-4" />
+                        </a>
+                    </div>
                 </section>
             @endif
         </div>
