@@ -51,6 +51,6 @@ Route::prefix('admin')
 
 require __DIR__ . '/auth.php';
 
-Route::get('/api/books', function () {
-    return \App\Models\Book::all();
+Route::get('/api/users', function () {
+    return \App\Models\User::all();
 });

@@ -8,12 +8,6 @@ use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
-    /**
-     * Akun development Admin dan Petugas.
-     *
-     * Aman dijalankan berulang kali: akun dicari berdasarkan email,
-     * sehingga tidak ada duplikasi dan role selalu dikembalikan sesuai daftar ini.
-     */
     public function run(): void
     {
         $accounts = [
