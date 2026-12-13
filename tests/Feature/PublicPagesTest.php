@@ -34,8 +34,9 @@ class PublicPagesTest extends TestCase
 
         $response->assertDontSee('Daftar');
         $response->assertDontSee('/register', false);
-        $response->assertDontSee('href="/books"', false);
-        $response->assertDontSee(route('dashboard'));
+        $response->assertDontSee('/books', false);
+        $response->assertDontSee(route('dashboard', ['role' => 'admin']));
+        $response->assertDontSee(route('dashboard', ['role' => 'petugas']));
     }
 
     public function test_welcome_page_links_authenticated_users_to_dashboard(): void
@@ -107,7 +108,7 @@ class PublicPagesTest extends TestCase
             $user = User::factory()->{$role}()->create();
 
             $this->post('/login', ['email' => $user->email, 'password' => 'password'])
-                ->assertRedirect(route('dashboard', absolute: false));
+                ->assertRedirect(route('dashboard', ['role' => $role], absolute: false));
 
             $this->assertAuthenticatedAs($user);
             $this->post('/logout')->assertRedirect('/');

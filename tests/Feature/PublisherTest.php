@@ -26,13 +26,13 @@ class PublisherTest extends TestCase
     {
         $publisher = Publisher::factory()->create();
 
-        $this->get(route('publishers.index'))->assertRedirect(route('login'));
-        $this->get(route('publishers.create'))->assertRedirect(route('login'));
-        $this->post(route('publishers.store'), [])->assertRedirect(route('login'));
-        $this->get(route('publishers.show', $publisher))->assertRedirect(route('login'));
-        $this->get(route('publishers.edit', $publisher))->assertRedirect(route('login'));
-        $this->put(route('publishers.update', $publisher), [])->assertRedirect(route('login'));
-        $this->delete(route('publishers.destroy', $publisher))->assertRedirect(route('login'));
+        $this->get(route('publishers.index', ['role' => 'petugas']))->assertRedirect(route('login'));
+        $this->get(route('publishers.create', ['role' => 'petugas']))->assertRedirect(route('login'));
+        $this->post(route('publishers.store', ['role' => 'petugas']), [])->assertRedirect(route('login'));
+        $this->get(route('publishers.show', ['role' => 'petugas', 'publisher' => $publisher]))->assertRedirect(route('login'));
+        $this->get(route('publishers.edit', ['role' => 'petugas', 'publisher' => $publisher]))->assertRedirect(route('login'));
+        $this->put(route('publishers.update', ['role' => 'petugas', 'publisher' => $publisher]), [])->assertRedirect(route('login'));
+        $this->delete(route('publishers.destroy', ['role' => 'petugas', 'publisher' => $publisher]))->assertRedirect(route('login'));
     }
 
     public function test_authenticated_user_can_view_publishers_index(): void

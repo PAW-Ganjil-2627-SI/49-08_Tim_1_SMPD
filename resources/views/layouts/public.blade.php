@@ -1,10 +1,3 @@
-{{--
-    Layout halaman publik (tanpa login): navbar publik & konten.
-
-        @extends('layouts.public')
-        @section('title', 'Judul')
-        @section('content') ... @endsection
---}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="motion-safe:scroll-smooth">
     <head>

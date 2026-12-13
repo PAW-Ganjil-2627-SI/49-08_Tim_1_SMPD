@@ -37,13 +37,13 @@ class BookTest extends TestCase
         $book = $this->createBook();
         $login = route('login', absolute: false);
 
-        foreach (['/books', '/books/create', "/books/{$book->id}", "/books/{$book->id}/edit"] as $uri) {
+        foreach (['/petugas/books', '/petugas/books/create', "/petugas/books/{$book->id}", "/petugas/books/{$book->id}/edit"] as $uri) {
             $this->get($uri)->assertRedirect($login);
         }
 
-        $this->post('/books', $this->validPayload())->assertRedirect($login);
-        $this->put("/books/{$book->id}", $this->validPayload())->assertRedirect($login);
-        $this->delete("/books/{$book->id}")->assertRedirect($login);
+        $this->post('/petugas/books', $this->validPayload())->assertRedirect($login);
+        $this->put("/petugas/books/{$book->id}", $this->validPayload())->assertRedirect($login);
+        $this->delete("/petugas/books/{$book->id}")->assertRedirect($login);
 
         $this->assertDatabaseCount('books', 1);
         $this->assertModelExists($book);
@@ -54,7 +54,7 @@ class BookTest extends TestCase
         $book = $this->createBook();
 
         foreach ([User::factory()->admin()->create(), $this->petugas] as $user) {
-            foreach (['/books', '/books/create', "/books/{$book->id}", "/books/{$book->id}/edit"] as $uri) {
+            foreach (["/{$user->role}/books", "/{$user->role}/books/create", "/{$user->role}/books/{$book->id}", "/{$user->role}/books/{$book->id}/edit"] as $uri) {
                 $this->actingAs($user)->get($uri)->assertOk();
             }
         }
@@ -66,13 +66,13 @@ class BookTest extends TestCase
         $outsider = User::factory()->make(['id' => 999, 'role' => 'anggota']);
         $book = $this->createBook();
 
-        foreach (['/books', '/books/create', "/books/{$book->id}", "/books/{$book->id}/edit"] as $uri) {
+        foreach (['/petugas/books', '/petugas/books/create', "/petugas/books/{$book->id}", "/petugas/books/{$book->id}/edit"] as $uri) {
             $this->actingAs($outsider)->get($uri)->assertForbidden();
         }
 
-        $this->actingAs($outsider)->post('/books', $this->validPayload())->assertForbidden();
-        $this->actingAs($outsider)->put("/books/{$book->id}", $this->validPayload())->assertForbidden();
-        $this->actingAs($outsider)->delete("/books/{$book->id}")->assertForbidden();
+        $this->actingAs($outsider)->post('/petugas/books', $this->validPayload())->assertForbidden();
+        $this->actingAs($outsider)->put("/petugas/books/{$book->id}", $this->validPayload())->assertForbidden();
+        $this->actingAs($outsider)->delete("/petugas/books/{$book->id}")->assertForbidden();
 
         $this->assertDatabaseCount('books', 1);
         $this->assertModelExists($book);
@@ -80,7 +80,7 @@ class BookTest extends TestCase
 
     public function test_sidebar_marks_catalog_menu_as_active(): void
     {
-        $this->actingAs($this->petugas)->get('/books')
+        $this->actingAs($this->petugas)->get('/petugas/books')
             ->assertSee('href="'.route('books.index').'"', false)
             ->assertSee('aria-current="page"', false);
     }
@@ -93,7 +93,7 @@ class BookTest extends TestCase
 
     public function test_index_shows_message_when_there_are_no_books(): void
     {
-        $this->actingAs($this->petugas)->get('/books')
+        $this->actingAs($this->petugas)->get('/petugas/books')
             ->assertOk()
             ->assertSee('Belum ada buku');
     }
@@ -104,7 +104,7 @@ class BookTest extends TestCase
             'title' => 'Laskar Pelangi', 'isbn' => '9789793062792', 'publication_year' => 2005, 'stock' => 7, 'status' => 'unavailable',
         ], category: 'Fiksi', publisher: 'Bentang Pustaka', authors: ['Andrea Hirata', 'Penulis Pendamping']);
 
-        $this->actingAs($this->petugas)->get('/books')
+        $this->actingAs($this->petugas)->get('/petugas/books')
             ->assertOk()
             ->assertSee('Laskar Pelangi')
             ->assertSee('9789793062792')
@@ -124,13 +124,13 @@ class BookTest extends TestCase
         }
 
         // Terbaru di atas: halaman 1 memuat buku 12 sampai 03, halaman 2 memuat buku 02 dan 01.
-        $this->actingAs($this->petugas)->get('/books')
+        $this->actingAs($this->petugas)->get('/petugas/books')
             ->assertSee('Buku Nomor 12')
             ->assertSee('Buku Nomor 03')
             ->assertDontSee('Buku Nomor 02')
             ->assertSee('page=2', false);
 
-        $this->actingAs($this->petugas)->get('/books?page=2')
+        $this->actingAs($this->petugas)->get('/petugas/books?page=2')
             ->assertSee('Buku Nomor 02')
             ->assertSee('Buku Nomor 01')
             ->assertDontSee('Buku Nomor 12');
@@ -141,7 +141,7 @@ class BookTest extends TestCase
         $countQueries = function (): int {
             DB::flushQueryLog();
             DB::enableQueryLog();
-            $this->actingAs($this->petugas)->get('/books')->assertOk();
+            $this->actingAs($this->petugas)->get('/petugas/books')->assertOk();
 
             return count(DB::getQueryLog());
         };
@@ -171,7 +171,7 @@ class BookTest extends TestCase
         Publisher::factory()->distributor()->create(['name' => 'CV Pemasok Buku']);
         Author::factory()->create(['name' => 'Pramoedya Ananta Toer']);
 
-        $this->actingAs($this->petugas)->get('/books/create')
+        $this->actingAs($this->petugas)->get('/petugas/books/create')
             ->assertOk()
             ->assertSee('Sejarah')
             ->assertSee('Balai Pustaka')
@@ -182,7 +182,7 @@ class BookTest extends TestCase
 
     public function test_create_form_explains_when_reference_data_is_missing(): void
     {
-        $this->actingAs($this->petugas)->get('/books/create')
+        $this->actingAs($this->petugas)->get('/petugas/books/create')
             ->assertOk()
             ->assertSee('Data penerbit belum tersedia, sehingga buku belum dapat disimpan.');
     }
@@ -191,7 +191,7 @@ class BookTest extends TestCase
     {
         $publisher = Publisher::factory()->publisher()->create();
 
-        $response = $this->actingAs($this->petugas)->post('/books', [
+        $response = $this->actingAs($this->petugas)->post('/petugas/books', [
             'title' => 'Bumi Manusia',
             'category_name' => 'Sastra Indonesia',
             'publisher_id' => $publisher->id,
@@ -213,7 +213,7 @@ class BookTest extends TestCase
     {
         $payload = $this->validPayload(['title' => 'Bumi Manusia']);
 
-        $response = $this->actingAs($this->petugas)->post('/books', $payload);
+        $response = $this->actingAs($this->petugas)->post('/petugas/books', $payload);
 
         $book = Book::firstOrFail();
         $response->assertRedirect(route('books.show', $book))
@@ -232,7 +232,7 @@ class BookTest extends TestCase
 
     public function test_book_can_be_created_without_authors_and_isbn(): void
     {
-        $this->actingAs($this->petugas)->post('/books', $this->validPayload(['authors' => [], 'isbn' => '', 'description' => '']))
+        $this->actingAs($this->petugas)->post('/petugas/books', $this->validPayload(['authors' => [], 'isbn' => '', 'description' => '']))
             ->assertSessionHasNoErrors();
 
         $book = Book::firstOrFail();
@@ -243,7 +243,7 @@ class BookTest extends TestCase
 
     public function test_invalid_data_is_rejected_with_indonesian_messages(): void
     {
-        $response = $this->actingAs($this->petugas)->from('/books/create')->post('/books', [
+        $response = $this->actingAs($this->petugas)->from('/petugas/books/create')->post('/petugas/books', [
             'title' => '',
             'isbn' => str_repeat('9', 21),
             'category_id' => 999,
@@ -254,7 +254,7 @@ class BookTest extends TestCase
             'status' => 'hilang',
         ]);
 
-        $response->assertRedirect('/books/create')->assertSessionHasErrors([
+        $response->assertRedirect('/petugas/books/create')->assertSessionHasErrors([
             'title' => 'Judul wajib diisi.',
             'isbn' => 'ISBN tidak boleh lebih dari 20 karakter.',
             'category_id' => 'Kategori yang dipilih tidak valid.',
@@ -270,10 +270,10 @@ class BookTest extends TestCase
 
     public function test_publication_year_must_be_realistic(): void
     {
-        $this->actingAs($this->petugas)->post('/books', $this->validPayload(['publication_year' => 999]))
+        $this->actingAs($this->petugas)->post('/petugas/books', $this->validPayload(['publication_year' => 999]))
             ->assertSessionHasErrors('publication_year');
 
-        $this->actingAs($this->petugas)->post('/books', $this->validPayload(['publication_year' => now()->year + 5]))
+        $this->actingAs($this->petugas)->post('/petugas/books', $this->validPayload(['publication_year' => now()->year + 5]))
             ->assertSessionHasErrors('publication_year');
 
         $this->assertDatabaseCount('books', 0);
@@ -283,8 +283,8 @@ class BookTest extends TestCase
     {
         $this->actingAs($this->petugas)
             ->followingRedirects()
-            ->from('/books/create')
-            ->post('/books', $this->validPayload(['title' => 'Judul Yang Diketik', 'stock' => -5]))
+            ->from('/petugas/books/create')
+            ->post('/petugas/books', $this->validPayload(['title' => 'Judul Yang Diketik', 'stock' => -5]))
             ->assertSee('value="Judul Yang Diketik"', false)
             ->assertSee('Stok harus bernilai minimal 0.');
     }
@@ -293,7 +293,7 @@ class BookTest extends TestCase
     {
         $this->createBook(['isbn' => '9786020000001']);
 
-        $this->actingAs($this->petugas)->post('/books', $this->validPayload(['isbn' => '9786020000001']))
+        $this->actingAs($this->petugas)->post('/petugas/books', $this->validPayload(['isbn' => '9786020000001']))
             ->assertSessionHasErrors(['isbn' => 'ISBN sudah digunakan.']);
 
         $this->assertDatabaseCount('books', 1);
@@ -303,7 +303,7 @@ class BookTest extends TestCase
     {
         $distributor = Publisher::factory()->distributor()->create();
 
-        $this->actingAs($this->petugas)->post('/books', $this->validPayload(['publisher_id' => $distributor->id]))
+        $this->actingAs($this->petugas)->post('/petugas/books', $this->validPayload(['publisher_id' => $distributor->id]))
             ->assertSessionHasErrors(['publisher_id' => 'Penerbit yang dipilih tidak valid.']);
 
         $this->assertDatabaseCount('books', 0);
@@ -311,7 +311,7 @@ class BookTest extends TestCase
 
     public function test_unknown_fields_cannot_be_mass_assigned(): void
     {
-        $this->actingAs($this->petugas)->post('/books', $this->validPayload(['id' => 500, 'cover_image' => 'x.jpg', 'created_at' => '2000-01-01']));
+        $this->actingAs($this->petugas)->post('/petugas/books', $this->validPayload(['id' => 500, 'cover_image' => 'x.jpg', 'created_at' => '2000-01-01']));
 
         $book = Book::firstOrFail();
         $this->assertNotSame(500, $book->id);
@@ -332,7 +332,7 @@ class BookTest extends TestCase
             'publication_year' => 1982, 'stock' => 3,
         ], category: 'Fiksi', publisher: 'Gramedia', authors: ['Ahmad Tohari']);
 
-        $this->actingAs($this->petugas)->get("/books/{$book->id}")
+        $this->actingAs($this->petugas)->get("/petugas/books/{$book->id}")
             ->assertOk()
             ->assertSee('Ronggeng Dukuh Paruk')
             ->assertSee('9789792201000')
@@ -351,15 +351,15 @@ class BookTest extends TestCase
     {
         $book = $this->createBook(['isbn' => null, 'description' => null], authors: []);
 
-        $this->actingAs($this->petugas)->get("/books/{$book->id}")->assertOk();
+        $this->actingAs($this->petugas)->get("/petugas/books/{$book->id}")->assertOk();
     }
 
     public function test_missing_book_returns_404(): void
     {
-        $this->actingAs($this->petugas)->get('/books/999')->assertNotFound();
-        $this->actingAs($this->petugas)->get('/books/999/edit')->assertNotFound();
-        $this->actingAs($this->petugas)->put('/books/999', $this->validPayload())->assertNotFound();
-        $this->actingAs($this->petugas)->delete('/books/999')->assertNotFound();
+        $this->actingAs($this->petugas)->get('/petugas/books/999')->assertNotFound();
+        $this->actingAs($this->petugas)->get('/petugas/books/999/edit')->assertNotFound();
+        $this->actingAs($this->petugas)->put('/petugas/books/999', $this->validPayload())->assertNotFound();
+        $this->actingAs($this->petugas)->delete('/petugas/books/999')->assertNotFound();
     }
 
     /*
@@ -373,7 +373,7 @@ class BookTest extends TestCase
         $book = $this->createBook(['title' => 'Judul Lama', 'isbn' => '9780000000011'], category: 'Sains', publisher: 'Erlangga', authors: ['Penulis Terpilih']);
         Author::factory()->create(['name' => 'Penulis Lain']);
 
-        $response = $this->actingAs($this->petugas)->get("/books/{$book->id}/edit")
+        $response = $this->actingAs($this->petugas)->get("/petugas/books/{$book->id}/edit")
             ->assertOk()
             ->assertSee('value="Judul Lama"', false)
             ->assertSee('value="9780000000011"', false)
@@ -391,7 +391,7 @@ class BookTest extends TestCase
         $book->authors()->sync([$keep->id, $remove->id]);
         $newCategory = Category::factory()->create();
 
-        $response = $this->actingAs($this->petugas)->put("/books/{$book->id}", $this->validPayload([
+        $response = $this->actingAs($this->petugas)->put("/petugas/books/{$book->id}", $this->validPayload([
             'title' => 'Judul Baru',
             'category_id' => $newCategory->id,
             'publisher_id' => $book->publisher_id,
@@ -422,7 +422,7 @@ class BookTest extends TestCase
         unset($payload['authors']);
         $authorsBefore = Author::count();
 
-        $this->actingAs($this->petugas)->put("/books/{$book->id}", $payload);
+        $this->actingAs($this->petugas)->put("/petugas/books/{$book->id}", $payload);
 
         $this->assertCount(0, $book->fresh()->authors);
         $this->assertSame($authorsBefore, Author::count()); // penulis hanya dilepas, tidak dihapus
@@ -435,10 +435,10 @@ class BookTest extends TestCase
 
         $payload = $this->validPayload(['category_id' => $book->category_id, 'publisher_id' => $book->publisher_id]);
 
-        $this->actingAs($this->petugas)->put("/books/{$book->id}", [...$payload, 'isbn' => '9781111111111'])
+        $this->actingAs($this->petugas)->put("/petugas/books/{$book->id}", [...$payload, 'isbn' => '9781111111111'])
             ->assertSessionHasNoErrors();
 
-        $this->actingAs($this->petugas)->put("/books/{$book->id}", [...$payload, 'isbn' => '9782222222222'])
+        $this->actingAs($this->petugas)->put("/petugas/books/{$book->id}", [...$payload, 'isbn' => '9782222222222'])
             ->assertSessionHasErrors(['isbn' => 'ISBN sudah digunakan.']);
     }
 
@@ -446,7 +446,7 @@ class BookTest extends TestCase
     {
         $book = $this->createBook(['title' => 'Judul Asli']);
 
-        $this->actingAs($this->petugas)->put("/books/{$book->id}", $this->validPayload(['title' => '', 'stock' => -1]))
+        $this->actingAs($this->petugas)->put("/petugas/books/{$book->id}", $this->validPayload(['title' => '', 'stock' => -1]))
             ->assertSessionHasErrors(['title', 'stock']);
 
         $this->assertSame('Judul Asli', $book->fresh()->title);
@@ -463,7 +463,7 @@ class BookTest extends TestCase
         $book = $this->createBook(['title' => 'Akan Dihapus'], authors: ['Penulis A', 'Penulis B']);
         $other = $this->createBook(authors: []);
 
-        $this->actingAs($this->petugas)->delete("/books/{$book->id}")
+        $this->actingAs($this->petugas)->delete("/petugas/books/{$book->id}")
             ->assertRedirect(route('books.index'))
             ->assertSessionHas('success', 'Buku "Akan Dihapus" berhasil dihapus.');
 
@@ -480,7 +480,7 @@ class BookTest extends TestCase
     {
         $book = $this->createBook();
 
-        $this->actingAs(User::factory()->admin()->create())->delete("/books/{$book->id}");
+        $this->actingAs(User::factory()->admin()->create())->delete("/admin/books/{$book->id}");
 
         $this->assertModelMissing($book);
     }
@@ -489,7 +489,7 @@ class BookTest extends TestCase
     {
         $book = $this->createBook(['title' => 'Buku "Berkutip"']);
 
-        foreach (['/books', "/books/{$book->id}"] as $uri) {
+        foreach (['/petugas/books', "/petugas/books/{$book->id}"] as $uri) {
             $this->actingAs($this->petugas)->get($uri)
                 ->assertDontSee('confirm(', false)
                 ->assertDontSee('onsubmit=', false)
@@ -512,7 +512,7 @@ class BookTest extends TestCase
             'sqlite', 'delete from books where id = ?', [$book->id], new PDOException('FOREIGN KEY constraint failed'),
         ));
 
-        $this->actingAs($this->petugas)->delete("/books/{$book->id}")
+        $this->actingAs($this->petugas)->delete("/petugas/books/{$book->id}")
             ->assertSessionHas('error', 'Buku "Masih Dipakai" tidak dapat dihapus karena masih digunakan oleh data lain.');
 
         $this->assertModelExists($book);

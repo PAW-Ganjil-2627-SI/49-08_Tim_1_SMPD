@@ -16,11 +16,11 @@ class MemberManagementTest extends TestCase
     {
         $member = Member::factory()->create();
 
-        $this->get(route('members.index'))->assertRedirect(route('login'));
-        $this->get(route('members.create'))->assertRedirect(route('login'));
-        $this->post(route('members.store'), [])->assertRedirect(route('login'));
-        $this->get(route('members.show', $member))->assertRedirect(route('login'));
-        $this->get(route('members.print-card', $member))->assertRedirect(route('login'));
+        $this->get(route('members.index', ['role' => 'petugas']))->assertRedirect(route('login'));
+        $this->get(route('members.create', ['role' => 'petugas']))->assertRedirect(route('login'));
+        $this->post(route('members.store', ['role' => 'petugas']), [])->assertRedirect(route('login'));
+        $this->get(route('members.show', ['role' => 'petugas', 'member' => $member]))->assertRedirect(route('login'));
+        $this->get(route('members.print-card', ['role' => 'petugas', 'member' => $member]))->assertRedirect(route('login'));
     }
 
     public function test_authenticated_user_can_view_members_index_and_see_data(): void

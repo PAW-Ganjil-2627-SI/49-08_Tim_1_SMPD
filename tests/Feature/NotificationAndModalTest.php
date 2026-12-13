@@ -36,7 +36,7 @@ class NotificationAndModalTest extends TestCase
 
     public function test_modal_is_accessible_and_present_on_every_app_page(): void
     {
-        foreach (['/dashboard', '/books'] as $uri) {
+        foreach (['/petugas/dashboard', '/petugas/books'] as $uri) {
             $this->actingAs($this->petugas)->get($uri)
                 ->assertSee('role="dialog"', false)
                 ->assertSee('aria-modal="true"', false)
@@ -50,7 +50,7 @@ class NotificationAndModalTest extends TestCase
 
     public function test_cancel_button_only_closes_the_modal_and_never_submits(): void
     {
-        $html = $this->actingAs($this->petugas)->get('/books')->getContent();
+        $html = $this->actingAs($this->petugas)->get('/petugas/books')->getContent();
 
         // Tombol Batal bertipe "button" dan hanya mengirim event close-modal.
         $this->assertMatchesRegularExpression(
@@ -65,12 +65,12 @@ class NotificationAndModalTest extends TestCase
     {
         $book = $this->createBook();
 
-        foreach (['/books', "/books/{$book->id}"] as $uri) {
+        foreach (['/petugas/books', "/petugas/books/{$book->id}"] as $uri) {
             $this->actingAs($this->petugas)->get($uri)->assertOk();
         }
 
         // Tombol pemicu berupa <button type="button">, bukan tombol submit.
-        $this->actingAs($this->petugas)->get('/books')
+        $this->actingAs($this->petugas)->get('/petugas/books')
             ->assertSee('<button
     type="button"
     data-action="'.route('books.destroy', $book).'"', false);
@@ -82,12 +82,12 @@ class NotificationAndModalTest extends TestCase
     {
         $book = $this->createBook(['title' => 'Laskar Pelangi']);
 
-        $this->actingAs($this->petugas)->get('/books')
+        $this->actingAs($this->petugas)->get('/petugas/books')
             ->assertSee('data-title="Hapus Buku?"', false)
             ->assertSee('data-name="Laskar Pelangi"', false)
             ->assertSee('data-action="'.route('books.destroy', $book).'"', false);
 
-        $this->actingAs($this->petugas)->get("/books/{$book->id}")
+        $this->actingAs($this->petugas)->get("/petugas/books/{$book->id}")
             ->assertSee('data-title="Hapus Buku?"', false)
             ->assertSee('data-name="Laskar Pelangi"', false);
     }
@@ -115,7 +115,7 @@ class NotificationAndModalTest extends TestCase
     {
         $book = $this->createBook();
 
-        $this->delete("/books/{$book->id}")->assertRedirect(route('login', absolute: false));
+        $this->delete("/petugas/books/{$book->id}")->assertRedirect(route('login', absolute: false));
 
         $this->assertModelExists($book);
     }
@@ -124,7 +124,7 @@ class NotificationAndModalTest extends TestCase
     {
         $book = $this->createBook(['title' => 'Akan Hilang']);
 
-        $this->actingAs($this->petugas)->delete("/books/{$book->id}")
+        $this->actingAs($this->petugas)->delete("/petugas/books/{$book->id}")
             ->assertRedirect(route('books.index'));
 
         $this->assertModelMissing($book);
@@ -146,7 +146,7 @@ class NotificationAndModalTest extends TestCase
         ];
 
         foreach ($styles as $type => $class) {
-            $this->actingAs($this->petugas)->withSession([$type => "Pesan {$type} uji."])->get('/dashboard')
+            $this->actingAs($this->petugas)->withSession([$type => "Pesan {$type} uji."])->get('/petugas/dashboard')
                 ->assertSee("Pesan {$type} uji.")
                 ->assertSee('data-flash="'.$type.'"', false)
                 ->assertSee($class, false)
@@ -156,26 +156,26 @@ class NotificationAndModalTest extends TestCase
 
     public function test_only_success_notifications_hide_themselves(): void
     {
-        $this->actingAs($this->petugas)->withSession(['success' => 'Berhasil.'])->get('/dashboard')
+        $this->actingAs($this->petugas)->withSession(['success' => 'Berhasil.'])->get('/petugas/dashboard')
             ->assertSee('setTimeout(() => show = false, 6000)', false);
 
         foreach (['error', 'warning', 'info'] as $type) {
             // withSession() menyimpan data langsung ke sesi, jadi bersihkan dulu pesan sebelumnya.
             $this->flushSession();
-            $this->actingAs($this->petugas)->withSession([$type => 'Pesan.'])->get('/dashboard')
+            $this->actingAs($this->petugas)->withSession([$type => 'Pesan.'])->get('/petugas/dashboard')
                 ->assertDontSee('setTimeout(() => show = false, 6000)', false);
         }
     }
 
     public function test_no_notification_is_rendered_without_a_session_message(): void
     {
-        $this->actingAs($this->petugas)->get('/dashboard')
+        $this->actingAs($this->petugas)->get('/petugas/dashboard')
             ->assertDontSee('data-flash=', false);
     }
 
     public function test_notifications_escape_html(): void
     {
-        $this->actingAs($this->petugas)->withSession(['error' => '<script>alert(1)</script>'])->get('/dashboard')
+        $this->actingAs($this->petugas)->withSession(['error' => '<script>alert(1)</script>'])->get('/petugas/dashboard')
             ->assertDontSee('<script>alert(1)</script>', false)
             ->assertSee('&lt;script&gt;', false);
     }
@@ -185,8 +185,8 @@ class NotificationAndModalTest extends TestCase
         $payload = $this->validPayload();
         $payload['title'] = 'Bumi Manusia';
 
-        $this->actingAs($this->petugas)->from('/books/create')->followingRedirects()
-            ->post('/books', $payload)
+        $this->actingAs($this->petugas)->from('/petugas/books/create')->followingRedirects()
+            ->post('/petugas/books', $payload)
             ->assertSee('data-flash="success"', false)
             ->assertSee('Buku &quot;Bumi Manusia&quot; berhasil ditambahkan.', false);
 
@@ -194,7 +194,7 @@ class NotificationAndModalTest extends TestCase
         $payload['title'] = 'Anak Semua Bangsa';
 
         $this->actingAs($this->petugas)->followingRedirects()
-            ->put("/books/{$book->id}", $payload)
+            ->put("/petugas/books/{$book->id}", $payload)
             ->assertSee('data-flash="success"', false)
             ->assertSee('Buku &quot;Anak Semua Bangsa&quot; berhasil diperbarui.', false);
     }
@@ -204,15 +204,15 @@ class NotificationAndModalTest extends TestCase
         $book = $this->createBook(['title' => 'Sementara']);
 
         $this->actingAs($this->petugas)->followingRedirects()
-            ->delete("/books/{$book->id}")
+            ->delete("/petugas/books/{$book->id}")
             ->assertSee('data-flash="success"', false)
             ->assertSee('Buku &quot;Sementara&quot; berhasil dihapus.', false);
     }
 
     public function test_validation_errors_stay_next_to_their_fields(): void
     {
-        $this->actingAs($this->petugas)->from('/books/create')->followingRedirects()
-            ->post('/books', ['title' => ''])
+        $this->actingAs($this->petugas)->from('/petugas/books/create')->followingRedirects()
+            ->post('/petugas/books', ['title' => ''])
             ->assertSee('Judul wajib diisi.')
             ->assertDontSee('data-flash=', false);
     }
@@ -228,10 +228,10 @@ class NotificationAndModalTest extends TestCase
         $book = $this->createBook(['title' => 'Buku Uji'], authors: ['Andrea Hirata']);
 
         $pages = [
-            'index' => $this->actingAs($this->petugas)->get('/books'),
-            'show' => $this->actingAs($this->petugas)->get("/books/{$book->id}"),
-            'create' => $this->actingAs($this->petugas)->get('/books/create'),
-            'edit' => $this->actingAs($this->petugas)->get("/books/{$book->id}/edit"),
+            'index' => $this->actingAs($this->petugas)->get('/petugas/books'),
+            'show' => $this->actingAs($this->petugas)->get("/petugas/books/{$book->id}"),
+            'create' => $this->actingAs($this->petugas)->get('/petugas/books/create'),
+            'edit' => $this->actingAs($this->petugas)->get("/petugas/books/{$book->id}/edit"),
         ];
 
         foreach ($pages as $name => $response) {
@@ -248,7 +248,7 @@ class NotificationAndModalTest extends TestCase
         $payload = $this->validPayload();
         $payload['authors'] = [999999];
 
-        $this->actingAs($this->petugas)->post('/books', $payload)
+        $this->actingAs($this->petugas)->post('/petugas/books', $payload)
             ->assertSessionHasErrors(['authors.0' => 'Pengarang yang dipilih tidak valid.']);
 
         $this->assertSame('pengarang', trans('validation.attributes.authors'));

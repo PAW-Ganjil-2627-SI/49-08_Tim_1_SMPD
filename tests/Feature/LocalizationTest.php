@@ -119,7 +119,7 @@ class LocalizationTest extends TestCase
 
     public function test_profile_page_is_in_indonesian(): void
     {
-        $response = $this->actingAs(User::factory()->create())->get('/profile');
+        $response = $this->actingAs(User::factory()->create())->get('/petugas/profile');
 
         $response->assertOk();
 
@@ -145,7 +145,7 @@ class LocalizationTest extends TestCase
 
         $this->actingAs($user)
             ->followingRedirects()
-            ->patch('/profile', ['name' => 'Nama Baru', 'email' => $user->email])
+            ->patch('/petugas/profile', ['name' => 'Nama Baru', 'email' => $user->email])
             ->assertOk()
             ->assertSee('Berhasil disimpan.');
 
@@ -157,8 +157,8 @@ class LocalizationTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)
-            ->from('/profile')
-            ->patch('/profile', ['name' => '', 'email' => 'bukan-email'])
+            ->from('/petugas/profile')
+            ->patch('/petugas/profile', ['name' => '', 'email' => 'bukan-email'])
             ->assertSessionHasErrors([
                 'name' => 'Nama wajib diisi.',
                 'email' => 'Email harus berupa alamat email yang valid.',
@@ -170,7 +170,7 @@ class LocalizationTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)
-            ->from('/profile')
+            ->from('/petugas/profile')
             ->put('/password', [
                 'current_password' => 'salah-sandi',
                 'password' => 'sandi-baru-123',

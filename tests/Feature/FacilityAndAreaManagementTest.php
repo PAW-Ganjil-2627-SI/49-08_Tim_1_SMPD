@@ -18,22 +18,22 @@ class FacilityAndAreaManagementTest extends TestCase
         $facility = Facility::factory()->create();
 
         // Reading Area routes
-        $this->get(route('reading-areas.index'))->assertRedirect(route('login'));
-        $this->get(route('reading-areas.create'))->assertRedirect(route('login'));
-        $this->post(route('reading-areas.store'), [])->assertRedirect(route('login'));
-        $this->get(route('reading-areas.show', $area))->assertRedirect(route('login'));
-        $this->get(route('reading-areas.edit', $area))->assertRedirect(route('login'));
-        $this->put(route('reading-areas.update', $area), [])->assertRedirect(route('login'));
-        $this->delete(route('reading-areas.destroy', $area))->assertRedirect(route('login'));
+        $this->get(route('reading-areas.index', ['role' => 'petugas']))->assertRedirect(route('login'));
+        $this->get(route('reading-areas.create', ['role' => 'petugas']))->assertRedirect(route('login'));
+        $this->post(route('reading-areas.store', ['role' => 'petugas']), [])->assertRedirect(route('login'));
+        $this->get(route('reading-areas.show', ['role' => 'petugas', 'reading_area' => $area]))->assertRedirect(route('login'));
+        $this->get(route('reading-areas.edit', ['role' => 'petugas', 'reading_area' => $area]))->assertRedirect(route('login'));
+        $this->put(route('reading-areas.update', ['role' => 'petugas', 'reading_area' => $area]), [])->assertRedirect(route('login'));
+        $this->delete(route('reading-areas.destroy', ['role' => 'petugas', 'reading_area' => $area]))->assertRedirect(route('login'));
 
         // Facility routes
-        $this->get(route('facilities.index'))->assertRedirect(route('login'));
-        $this->get(route('facilities.create'))->assertRedirect(route('login'));
-        $this->post(route('facilities.store'), [])->assertRedirect(route('login'));
-        $this->get(route('facilities.show', $facility))->assertRedirect(route('login'));
-        $this->get(route('facilities.edit', $facility))->assertRedirect(route('login'));
-        $this->put(route('facilities.update', $facility), [])->assertRedirect(route('login'));
-        $this->delete(route('facilities.destroy', $facility))->assertRedirect(route('login'));
+        $this->get(route('facilities.index', ['role' => 'petugas']))->assertRedirect(route('login'));
+        $this->get(route('facilities.create', ['role' => 'petugas']))->assertRedirect(route('login'));
+        $this->post(route('facilities.store', ['role' => 'petugas']), [])->assertRedirect(route('login'));
+        $this->get(route('facilities.show', ['role' => 'petugas', 'facility' => $facility]))->assertRedirect(route('login'));
+        $this->get(route('facilities.edit', ['role' => 'petugas', 'facility' => $facility]))->assertRedirect(route('login'));
+        $this->put(route('facilities.update', ['role' => 'petugas', 'facility' => $facility]), [])->assertRedirect(route('login'));
+        $this->delete(route('facilities.destroy', ['role' => 'petugas', 'facility' => $facility]))->assertRedirect(route('login'));
     }
 
     public function test_authenticated_user_can_view_reading_areas_index(): void
