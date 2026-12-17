@@ -50,3 +50,8 @@ Route::prefix('admin')
     });
 
 require __DIR__ . '/auth.php';
+
+// Endpoint API untuk praktikum deployment
+Route::get('/api/books', function () {
+    return \App\Models\Book::all();
+});
