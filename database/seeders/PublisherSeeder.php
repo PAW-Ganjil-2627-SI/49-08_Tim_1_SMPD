@@ -44,16 +44,6 @@ class PublisherSeeder extends Seeder
                 'notes' => 'Penerbit buku referensi akademik, sains, ensiklopedia, dan buku pelajaran.',
             ],
             [
-                'name' => 'Bentang Pustaka',
-                'type' => 'publisher',
-                'contact_person' => 'Siti Nurhaliza (Account Representative)',
-                'email' => 'pemasaran@bentangpustaka.com',
-                'phone' => '0274-885431',
-                'region' => 'DI Yogyakarta',
-                'address' => 'Jl. Palagan Tentara Pelajar KM 9.3, Karang Moko, Sariharjo, Ngaglik, Sleman, DI Yogyakarta 55581',
-                'notes' => 'Fokus karya sastra dan novel populer Indonesia.',
-            ],
-            [
                 'name' => 'CV Agromedia Mandiri Distribusi',
                 'type' => 'distributor',
                 'contact_person' => 'Hendra Setiawan (Koordinator Distribusi)',

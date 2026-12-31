@@ -246,7 +246,7 @@ class PublisherTest extends TestCase
     {
         $this->seed(PublisherSeeder::class);
 
-        $this->assertDatabaseCount('publishers', 6);
+        $this->assertDatabaseCount('publishers', 5);
         $this->assertDatabaseHas('publishers', [
             'name' => 'Gramedia Pustaka Utama',
             'type' => 'publisher',

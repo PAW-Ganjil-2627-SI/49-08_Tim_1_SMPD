@@ -27,6 +27,16 @@ class UserSeeder extends Seeder
                 'email' => 'petugas@smpd.test',
                 'role' => 'petugas',
             ],
+            [
+                'name' => 'Siti Rahmawati',
+                'email' => 'petugas.katalog@smpd.test',
+                'role' => 'petugas',
+            ],
+            [
+                'name' => 'Budi Santoso',
+                'email' => 'petugas.layanan@smpd.test',
+                'role' => 'petugas',
+            ],
         ];
 
         foreach ($accounts as $account) {
